@@ -1,0 +1,100 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="拾言  ·  对话工作室" Background="#F8F9F6" Width="1180" Height="820" MinWidth="930" MinHeight="635" WindowStartupLocation="CenterScreen" Foreground="#182F2B" FontFamily="Microsoft YaHei UI" FontSize="14" TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="13,8"/><Setter Property="Foreground" Value="#254842"/><Setter Property="Background" Value="Transparent"/><Setter Property="Template"><Setter.Value>
+<ControlTemplate TargetType="Button"><Border x:Name="Outer" CornerRadius="8" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"><ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/></Border><ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Outer" Property="BorderBrush" Value="#55B79B"/></Trigger>
+<Trigger Property="IsPressed" Value="True"><Setter TargetName="Outer" Property="Opacity" Value=".65"/></Trigger>
+<Trigger Property="IsEnabled" Value="False"><Setter TargetName="Outer" Property="Opacity" Value=".45"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate>
+</Setter.Value></Setter><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/></Style>
+<Style x:Key="Go" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#08755E"/><Setter Property="Foreground" Value="White"/><Setter Property="FontWeight" Value="DemiBold"/></Style>
+<Style x:Key="Side" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="HorizontalContentAlignment" Value="Left"/><Setter Property="Foreground" Value="#D1E4DA"/><Setter Property="Padding" Value="10,10"/></Style>
+<Style TargetType="TextBox"><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="Transparent"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Padding" Value="1,3"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/><Setter Property="Foreground" Value="#18362D"/><Setter Property="CaretBrush" Value="#08755E"/><Setter Property="SelectionBrush" Value="#62CBA0"/></Style>
+</Window.Resources>
+<Grid Background="#F8F9F6"><Grid.ColumnDefinitions><ColumnDefinition Width="214"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Background="#103E36" Padding="16,23,16,17"><DockPanel>
+<StackPanel DockPanel.Dock="Top">
+<StackPanel Orientation="Horizontal" Margin="8,1,0,28">
+<Border Background="#B5F4CB" CornerRadius="12" Width="39" Height="39"><Path Stroke="#103E36" StrokeThickness="3.3" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0 7V14M6 2V20M12 0V15M18 4V12" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+<TextBlock Text="拾言" FontSize="23" Foreground="#FFFFFF" FontWeight="Bold" Margin="12,1,0,0"/><TextBlock Text="SHIYAN" Margin="9,13,0,0" FontFamily="Segoe UI" Foreground="#93C5B2" FontWeight="Bold" FontSize="11"/>
+</StackPanel>
+<Button Name="New" FontWeight="Bold" FontSize="15" Padding="10,11" Foreground="#103E36" Background="#C2F3D5" Content="＋   新建整理"/>
+<Button Name="Example" Style="{StaticResource Side}" Margin="0,10,0,0"><StackPanel Orientation="Horizontal"><Path Data="M1 1H13V16H1Z M4 5H10M4 8H10M4 11H8" Stroke="#B7DBCB" Margin="0,1,11,0" StrokeThickness="1.4" /> <TextBlock Text="查看示例"/></StackPanel></Button>
+<Border Background="#315950" Height="1" Margin="6,15,6,21"/>
+<TextBlock Text="本地记录" FontSize="12" FontWeight="Bold" Foreground="#A7C6BA" Margin="9,0,0,12"/>
+</StackPanel>
+<StackPanel DockPanel.Dock="Bottom">
+<Button Name="Folder" Style="{StaticResource Side}"><StackPanel Orientation="Horizontal"><Path Data="M0 3H6L8 5H16V16H0Z M0 7H16" Stroke="#B7DBCB" StrokeThickness="1.4" Margin="0,0,10,0"/> <TextBlock Text="导出文件夹"/></StackPanel></Button>
+<Button Name="Settings" Style="{StaticResource Side}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,3,10,0"/> <TextBlock Text="DeepSeek 设置"/></StackPanel></Button>
+</StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Name="Hist"/></ScrollViewer>
+</DockPanel></Border>
+<Grid Grid.Column="1" Margin="30,0">
+<Grid.RowDefinitions><RowDefinition Height="71"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel LastChildFill="True">
+<StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+<Button Name="Remove" Content="删除" Foreground="#975246" Visibility="Collapsed"/>
+<Button Name="Copy" Content="复制" Visibility="Collapsed" Margin="4,0"/>
+<Button Name="Export" Style="{StaticResource Go}" Content="导出全部" Visibility="Collapsed"/>
+<Button Name="Connect" Background="#E6F0EA" FontSize="12" Content="设置 DeepSeek" Foreground="#176550" Padding="12,6"/></StackPanel>
+<Button Name="Back" DockPanel.Dock="Left" Visibility="Collapsed" Foreground="#13775F" Content="← 返回" Margin="0,0,9,0" Padding="8,4" VerticalAlignment="Center"/><TextBlock Name="Heading" Text="对话工作室" VerticalAlignment="Center" FontSize="19" FontWeight="Bold" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"/></DockPanel>
+<Grid Grid.Row="1">
+<Border Name="Welcome" BorderBrush="#DCE7DF" BorderThickness="1" Background="#EFF5EE" CornerRadius="19" ClipToBounds="True">
+<Grid>
+<Viewbox HorizontalAlignment="Right" Width="315" Margin="0,7,6,5"><Canvas Width="344" Height="290">
+<Ellipse Width="248" Height="248" Canvas.Left="53" Canvas.Top="23" Fill="#DCEDDE"/>
+<Ellipse Width="288" Height="232" Canvas.Left="20" Canvas.Top="32" Stroke="#AFCEB8" StrokeThickness="1.6" StrokeDashArray="3,4"><Ellipse.RenderTransform><RotateTransform Angle="-28" CenterX="144" CenterY="116"/></Ellipse.RenderTransform></Ellipse>
+<Path Data="M16 206 Q80 292 272 108 Q324 54 294 45" Stroke="#71AC94" StrokeThickness="2.2"/>
+<Border Canvas.Left="109" Canvas.Top="58" Background="#137E63" Width="156" Height="180" CornerRadius="15" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="16"/></Border.RenderTransform></Border>
+<Border Canvas.Left="100" Canvas.Top="45" Background="#FFFEFB" Width="145" Height="184" CornerRadius="15" RenderTransformOrigin=".5,.5" BorderBrush="#B2D0C0" BorderThickness="1"><Border.RenderTransform><RotateTransform Angle="6"/></Border.RenderTransform>
+<Canvas><Rectangle Width="53" Height="9" Fill="#185C49" RadiusX="3" RadiusY="3" Canvas.Left="21" Canvas.Top="26"/>
+<Path Stroke="#C8DCD0" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeThickness="6" Data="M24 55H118 M24 72H96 M24 89H114"/>
+<Path Fill="#F7C25A" Data="M78 155V128H92V155Z"/><Path Fill="#6CC69E" Data="M99 155V107H113V155Z"/></Canvas></Border>
+<Path Data="M35 122Q35 109 51 109H134Q150 109 150 125V173Q150 188 134 188H77L56 203V188H50Q35 188 35 171Z" Fill="#104C40"/>
+<Path Data="M60 142V157M71 134V165M82 140V159M93 126V173M104 135V164M115 131V168M126 143V156" Stroke="#ABF5CD" StrokeThickness="5.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+<Ellipse Fill="#F9C863" Width="60" Height="60" Canvas.Left="212" Canvas.Top="29"/><Path Data="M229 58L239 68L256 49" Stroke="#614316" StrokeStartLineCap="Round" StrokeLineJoin="Round" StrokeEndLineCap="Round" StrokeThickness="5"/>
+<Path Data="M65 35Q68 55 84 56Q68 58 65 76Q62 58 46 56Q62 55 65 35 M276 171Q279 187 295 189Q279 191 276 207Q274 191 259 189Q274 186 276 171" Fill="#32A27A"/>
+<Ellipse Width="12" Height="12" Fill="#F5AB4F" Canvas.Left="120" Canvas.Top="245"/>
+</Canvas></Viewbox>
+<StackPanel VerticalAlignment="Center" Margin="33,0,292,0" HorizontalAlignment="Left">
+<TextBlock Text="拾言    /    对话整理" FontSize="13" Foreground="#14715A" FontWeight="Bold"/>
+<TextBlock Name="Hero" Text="从对话里，拾起重点" FontWeight="Bold" FontSize="31" Margin="0,14,0,10"/>
+<TextBlock Text="贴入聊天记录，或导入一段录音。&#10;把讨论整理成要点、行动表和结构图。" Foreground="#47665C" FontSize="15" LineHeight="26" LineStackingStrategy="BlockLineHeight"/>
+<Button Name="OpenDemo" Content="看看整理效果   →" HorizontalAlignment="Left" Padding="0,3" Margin="0,14,0,0" Foreground="#08755E" FontWeight="Bold"/></StackPanel>
+</Grid>
+</Border>
+<Grid Name="Results" Visibility="Collapsed"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+<WrapPanel Name="Tabs" Margin="0,0,0,6"/>
+<Border Grid.Row="1" Background="White" CornerRadius="13" BorderBrush="#DFE6E1" BorderThickness="1" Padding="3,5">
+<Grid><ScrollViewer Name="ContentScroll" VerticalScrollBarVisibility="Auto"><StackPanel Name="Images" Margin="15,6,15,10"/></ScrollViewer>
+<RichTextBox Name="Reader" BorderThickness="0" Background="White" FontSize="15" IsReadOnly="True" VerticalScrollBarVisibility="Auto" IsDocumentEnabled="False" Margin="9,5"/></Grid></Border>
+</Grid>
+</Grid>
+<Grid Grid.Row="2" Margin="0,13"><StackPanel>
+<UniformGrid Columns="5" Name="Stages"/>
+<DockPanel Name="ProgressBox" LastChildFill="True" Margin="4,6,4,0" Visibility="Collapsed">
+<Button Content="取消" Name="Cancel" DockPanel.Dock="Right" Padding="9,2" Background="#E7EDE7"/>
+<TextBlock Name="Progress" VerticalAlignment="Center" Foreground="#1C6453" FontSize="13" TextTrimming="CharacterEllipsis"/></DockPanel></StackPanel>
+</Grid>
+<StackPanel Grid.Row="3">
+<Border Name="Entry" Background="White" CornerRadius="16" BorderThickness="1" BorderBrush="#BED2C6" Padding="17,10,17,13">
+<Grid><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel Name="Attachments" Visibility="Collapsed" Margin="0,0,0,4"><Button Content="清空附件  ×" DockPanel.Dock="Right" Name="ClearFiles" Padding="5,3"/><TextBlock Name="ClipNames" TextTrimming="CharacterEllipsis" Foreground="#08755E" VerticalAlignment="Center"/></DockPanel>
+<Grid Grid.Row="1">
+<TextBox Name="Input" Height="87" FontSize="15" AcceptsReturn="True" VerticalContentAlignment="Top" AllowDrop="False" Margin="0,0,22,0"/>
+<TextBlock Name="Hint" Margin="4,5,0,0" Text="在这里粘贴完整对话，或拖入文本和录音文件…" Foreground="#80928A" IsHitTestVisible="False" FontSize="15"/>
+<Button Name="Expand" FontFamily="Segoe MDL2 Assets" Content="&#xE740;" Padding="5" VerticalAlignment="Top" HorizontalAlignment="Right" ToolTip="展开编辑全文"/></Grid>
+<Border Grid.Row="2" Background="#F4F7F5" Padding="9,5" CornerRadius="7" Margin="0,5,0,10">
+<DockPanel><TextBlock Text="其他要求" FontSize="13" FontWeight="Bold" Foreground="#326050" VerticalAlignment="Center" Margin="2,0,11,0"/>
+<Grid><TextBox Name="Req" MaxHeight="54" AcceptsReturn="True" FontSize="13"/><TextBlock Name="Hint2" Text="例如，按负责人列出任务，标明截止日期" Foreground="#80928A" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,0,0" FontSize="13"/></Grid></DockPanel></Border>
+<Grid Grid.Row="3"><StackPanel Orientation="Horizontal">
+<Button Name="Import" Padding="6,6"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE723;" FontFamily="Segoe MDL2 Assets" Margin="0,3,7,0"/><TextBlock Text="导入"/></StackPanel></Button>
+<Button Name="Record" Padding="6,6" Margin="4,0"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE720;" FontFamily="Segoe MDL2 Assets" Margin="0,3,7,0"/><TextBlock Name="MicText" Text="录音"/></StackPanel></Button>
+<Button Name="Options" Content="对话纪要   ▾" Background="#EDF3F0" Margin="7,0" ToolTip="选择文章平台、字数、主题与热点追踪"/>
+</StackPanel>
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><TextBlock Name="Count" Foreground="#799085" FontSize="12" Margin="0,0,12,0" VerticalAlignment="Center"/>
+<Button Name="Start" Style="{StaticResource Go}" Padding="18,10" Content="开始整理   ↑" ToolTip="Ctrl + Enter"/></StackPanel></Grid>
+</Grid></Border>
+<DockPanel Margin="4,10,4,12"><TextBlock Name="Foot" Foreground="#648075" FontSize="12" TextTrimming="CharacterEllipsis" Text="点击开始后，所选文本和录音将发送至 DeepSeek。记录保存在程序所在目录。"/></DockPanel>
+</StackPanel></Grid>
+</Grid></Window>
