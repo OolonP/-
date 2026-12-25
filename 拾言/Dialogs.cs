@@ -1,0 +1,139 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Documents;
+using System.Windows.Media.Imaging;
+using System.Threading;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Diagnostics;
+namespace Shiyan {
+partial class Studio{
+ Window Modal(string title,StackPanel pane,int width=515){
+ var dlg=new Window{Title="拾言  ·  "+title,Owner=w,WindowStartupLocation=WindowStartupLocation.CenterOwner,Width=Math.Min(width,SystemParameters.WorkArea.Width),SizeToContent=SizeToContent.Height,MaxHeight=SystemParameters.WorkArea.Height-15,FontFamily=w.FontFamily,FontSize=14,Foreground=w.Foreground,Background=Paint("#F7F9F5"),ShowInTaskbar=false,ResizeMode=ResizeMode.CanResize};
+ dlg.Resources=w.Resources;
+ pane.Margin=new Thickness(25,21,25,22);
+ pane.Children.Add(new TextBlock{Text=title,FontWeight=FontWeights.Bold,FontSize=22,Margin=new Thickness(0,0,0,5)});
+ dlg.Content=new ScrollViewer{Content=pane,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
+ return dlg;
+ }
+ TextBlock Caption(StackPanel p,string t){var l=new TextBlock{Text=t,Foreground=Paint("#426359"),Margin=new Thickness(0,10,0,6),TextWrapping=TextWrapping.Wrap,FontSize=13,LineHeight=21};p.Children.Add(l);return l;}
+ TextBox Edit(StackPanel p,string value,int height=37){
+ var box=new TextBox{Text=value,Height=height,Background=Brushes.White,Padding=new Thickness(9,6,9,5),AcceptsReturn=height>50,BorderThickness=new Thickness(1),BorderBrush=Paint("#D6E1D9"),TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+ p.Children.Add(box);return box;}
+ StackPanel Actions(StackPanel p){
+ var bar=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(0,18,0,0)};p.Children.Add(bar);return bar;}
+ Button Act(Panel bar,string label,bool go=false){
+ var b=new Button{Content=label,Margin=new Thickness(4,0,0,0),Padding=new Thickness(12,8,12,8)};if(go)b.Style=(Style)w.Resources["Go"];bar.Children.Add(b);return b;}
+ CheckBox Check(StackPanel p,string text,bool value){var c=new CheckBox{Content=text,IsChecked=value,Margin=new Thickness(0,11,0,0),Foreground=w.Foreground};p.Children.Add(c);return c;}
+ void Config(){
+ var p=new StackPanel();var dlg=Modal("DeepSeek 设置",p);
+ Caption(p,"五个智能体共用一个 DeepSeek API 密钥。转写、检索和文本生成均通过 DeepSeek 官方接口，按实际用量计费。");
+ Caption(p,"API 密钥");
+ var key=new PasswordBox{Password=prefs.Key,Height=38,Padding=new Thickness(9,6,9,4),BorderBrush=Paint("#D6E1D9")};p.Children.Add(key);
+ var remember=Check(p,"用当前 Windows 帐户加密保存在本机",prefs.Remember);
+ Caption(p,"文字模型  ·  可以输入 DeepSeek 官方模型名");
+ var models=new ComboBox{IsEditable=true,ItemsSource=new[]{"deepseek-flash","deepseek-v4-pro","deepseek-v4-flash"},Text=prefs.Model,Padding=new Thickness(9,6,6,6),Height=36};p.Children.Add(models);
+ Caption(p,"存储位置   "+Local.Root+"\n录音和导出文件以普通文件保存。复制到其他电脑时只需携带程序。");
+ var msg=Caption(p,"连接测试仅获取模型列表。清空密钥并保存可移除本机密钥。");
+ Func<Prefs> val=()=>new Prefs{Key=key.Password.Trim(),Model=models.Text.Trim(),Remember=remember.IsChecked==true};
+ var bar=Actions(p);var link=Act(bar,"获取密钥");link.Click+=(s,e)=>Process.Start(new ProcessStartInfo("https://platform.deepseek.com/api_keys"){UseShellExecute=true});
+ var check=Act(bar,"测试连接");check.Click+=async(s,e)=>{
+ var v=val();if(v.Key==""){msg.Text="请先填入密钥。";return;}
+ check.IsEnabled=false;msg.Text="连接中…";
+ try{using(var cancel=new CancellationTokenSource(TimeSpan.FromSeconds(20)))using(var api=new Deep(v,cancel.Token)){await api.Test();msg.Text="连接成功，账号支持所选模型。";}}
+ catch(Exception ex){msg.Text=ex.Message;}finally{check.IsEnabled=true;}};
+ Act(bar,"取消").Click+=(s,e)=>dlg.Close();
+ Act(bar,"保存",true).Click+=(s,e)=>{
+ var v=val();if(!Regex.IsMatch(v.Model,@"^deepseek-[A-Za-z0-9.\-_]+$")||Regex.IsMatch(v.Key,@"[^\x21-\x7e]")){msg.Text="请检查模型名或密钥格式。";return;}
+ Local.Write(Local.KeyFile,new Prefs{Key=v.Remember?v.Key:"",Model=v.Model,Remember=v.Remember});prefs=v;UpdateKey();dlg.Close();};
+ dlg.ShowDialog();}
+ void Expand(){var p=new StackPanel();var d=Modal("编辑完整对话",p,820);var edit=Edit(p,Box("Input").Text,(int)Math.Min(SystemParameters.WorkArea.Height-190,560));var bar=Actions(p);Act(bar,"取消").Click+=(s,e)=>d.Close();Act(bar,"完成",true).Click+=(s,e)=>{Box("Input").Text=edit.Text;d.Close();};d.ShowDialog();}
+ void Options(){
+ var p=new StackPanel();var d=Modal("整理与创作",p,530);
+ Caption(p,"每次整理都会生成文稿、要点、分层总结、表格、结构图和竖版图卡。也可加写一篇完整文章。");
+ var platform=new ComboBox{ItemsSource=new[]{"对话纪要","微信公众号","小红书图文","深度长文"},SelectedItem=draft.Medium,Height=37,Padding=new Thickness(8)};p.Children.Add(platform);
+ var optional=new StackPanel();p.Children.Add(optional);
+ var title=Caption(optional,"目标字数");var words=Edit(optional,draft.Target.ToString());
+ Caption(p,"主题  ·  留空时从对话提取");var focus=Edit(p,draft.Topic);
+ Caption(p,"聚焦角度  ·  例如给刚入职的产品经理看的项目复盘");var angle=Edit(p,draft.Angle);
+ var old=Check(p,"写文章时检索本地历史，将相关片段发送至 DeepSeek",draft.UseHistory);
+ var web=Check(p,"追踪近期热点，附来源，写文章时结合相关报道",draft.Search);
+ var sub=new StackPanel{Visibility=Vis(draft.Search)};p.Children.Add(sub);Caption(sub,"公开检索词  ·  仅发送此处的关键词到 DeepSeek 搜索");var query=Edit(sub,draft.Query);
+ web.Click+=(s,e)=>sub.Visibility=Vis(web.IsChecked==true);
+ Action<bool> change=initial=>{var med=(string)platform.SelectedItem;bool red=med=="小红书图文";old.Visibility=optional.Visibility=Vis(med!="对话纪要");title.Text=red?"目标字数  ·  500 至 900":"目标字数  ·  1,000 至 12,000，长文将分节撰写";if(!initial)words.Text=red?"750":med=="深度长文"?"10000":"2000";};
+ change(true);platform.SelectionChanged+=(s,e)=>change(false);
+ var bar=Actions(p);Act(bar,"取消").Click+=(s,e)=>d.Close();
+ Act(bar,"应用",true).Click+=(s,e)=>{
+ var med=(string)platform.SelectedItem;bool red=med=="小红书图文";int n=2000;
+ if(med!="对话纪要"&&(!int.TryParse(words.Text.Trim(),out n)||n<(red?500:1000)||n>(red?900:12000))){MessageBox.Show(d,title.Text);return;}
+ if(web.IsChecked==true&&query.Text.Trim()==""){MessageBox.Show(d,"请填写要公开搜索的关键词。");return;}
+ draft.Medium=med;draft.Target=n;draft.UseHistory=old.IsChecked==true&&med!="对话纪要";draft.Search=web.IsChecked==true;
+ draft.Topic=focus.Text.Trim();draft.Angle=angle.Text.Trim();draft.Query=query.Text.Trim();
+ B("Options").Content=med+"   ▾";Notify(med+(med=="对话纪要"?"":"  ·  约 "+n+" 字")+(draft.Search?"  ·  热点追踪开启":"")+"   |   开始后将材料发至 DeepSeek。");d.Close();};d.ShowDialog();
+ }
+ string selected;
+ void View(Job job,bool demo){
+ current=job;example=demo;Base(false);
+ var tabs=F<WrapPanel>("Tabs");tabs.Children.Clear();
+ T("Heading").Text=(demo?"示例   /   ":"")+(job.Title==""?"未完成的整理":job.Title);
+ var pages=new Dictionary<string,string>();
+ pages.Add("总结",job.Summary);pages.Add("要点",job.Points);pages.Add("表格",job.Tables);
+ if(job.Nodes.Count>0){
+ pages.Add("结构图",job.MapTitle+"\n"+string.Join("\n",job.Nodes.Select(t=>t[0]+"："+t[1]))+"\n\n"+job.Prompt);
+ pages.Add("图文卡",string.Join("\n\n",job.Cards.Select(k=>k[0]+"\n"+k[1])));}
+ pages.Add("文章",job.Article);pages.Add("热点",job.News);pages.Add("文稿",job.Clean);pages.Add("原文",job.Raw);
+ if(pages.Values.All(string.IsNullOrEmpty))pages.Add("进度","录音未转写完毕。请保持原音频文件路径不变，再点击继续。");
+ Button first=null;
+ foreach(var entry in pages.Where(kv=>!string.IsNullOrEmpty(kv.Value))){
+ var pair=entry;var btn=Act(tabs,pair.Key);btn.Padding=new Thickness(10,7,10,7);
+ btn.Click+=(s,e)=>{foreach(Button other in tabs.Children){other.Background=Brushes.Transparent;other.Foreground=Paint("#395E53");}
+ btn.Background=Paint("#D9EFE4");btn.Foreground=Paint("#065C41");Page(job,pair.Key,pair.Value);};
+ if(first==null)first=btn;
+ }
+ if(!job.Done)Act(tabs,"继续").Click+=async(s,e)=>await Go(job);
+ Act(tabs,"带回编辑").Click+=(s,e)=>{
+ if((Box("Input").Text.Length>0||draft.Paths.Count>0)&&Box("Input").Text!=job.Raw&&!Yes("使用这份对话替换编辑框中的草稿？"))return;
+ Reset(new Job{Original=job.Raw,Request=job.Request,Topic=job.Topic,Angle=job.Angle,Target=job.Target,Medium=job.Medium,Search=job.Search,Query=job.Query,UseHistory=job.UseHistory});};
+ if(first!=null)first.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+ Notify(demo?"内置示例，未发起网络请求。点击“带回编辑”可试用原始对话。":job.Done?"已完成  ·  "+job.Medium+"   |   导出全部可保存 Markdown 和高清 PNG。":"已保留进度。点击继续，可从未完成的步骤重新开始。");
+ }
+ void Page(Job j,string kind,string text){
+ selected=text;var r=F<RichTextBox>("Reader");var p=F<StackPanel>("Images");p.Children.Clear();
+ bool picture=kind=="表格"||kind=="结构图"||kind=="图文卡";
+ Show("Reader",!picture);Show("ContentScroll",picture);
+ if(picture){
+ foreach(byte[] data in Flow.Pictures(j,kind)){
+ var b=new BitmapImage();using(var ms=new MemoryStream(data)){b.BeginInit();b.CacheOption=BitmapCacheOption.OnLoad;b.StreamSource=ms;b.DecodePixelWidth=1400;b.EndInit();b.Freeze();}
+ p.Children.Add(new Image{Source=b,Stretch=Stretch.Uniform,MaxWidth=kind=="图文卡"?480:1500,Margin=new Thickness(0,5,0,10)});}
+ if(kind=="结构图"&&j.Prompt!="")Caption(p,"绘图提示词   "+j.Prompt);
+ if(p.Children.Count==0)Caption(p,text);
+ F<ScrollViewer>("ContentScroll").ScrollToTop();return;
+ }
+ var doc=new FlowDocument{FontFamily=w.FontFamily,FontSize=15,PagePadding=new Thickness(16,8,16,15),Foreground=Paint("#29433C")};
+ foreach(var line in text.Replace("\r","").Split('\n')){
+ if(line.Trim()=="")continue;
+ var h=Regex.Match(line,@"^#{1,6}\s+");
+ var para=new Paragraph{LineHeight=h.Success?31:25,Margin=new Thickness(0,h.Success?11:2,0,4)};
+ if(h.Success){para.FontSize=h.Length<=3?19:16;para.FontWeight=FontWeights.Bold;para.Foreground=Paint("#0A6A53");}
+ var parts=Regex.Replace(line.Substring(h.Length),@"^\s*[-*]\s+","•   ").Split(new[]{"**"},StringSplitOptions.None);
+ for(int i=0;i<parts.Length;i++)para.Inlines.Add(new Run(parts[i]){FontWeight=i%2==1?FontWeights.Bold:para.FontWeight});
+ doc.Blocks.Add(para);}
+ r.Document=doc;r.ScrollToHome();
+ }
+ static Job Example(){
+ var j=new Job{Title="校园读书会 · 活动筹备",Done=true,Topic="校园读书会",MapTitle="读书会筹备",Original="小林：嗯，周六下午三点在图书馆二楼办读书会吧，先招 24 人。我周三之前发报名表。\n小满：同意，我来联系场地，周四回复。大家各带一本书，每人分享三分钟。预算还没定。\n小林：好，那就这样。"};
+ j.Raw=j.Original;j.Clean=j.Raw.Replace("嗯，","");
+ j.Points="- 决策：周六 15:00 举办读书会，限 24 人。\n- 任务：小林周三前发报名表，小满周四反馈场地。\n- 待定：图书馆二楼尚待确认，预算未定。";
+ j.Summary="## 会议总结\n计划在周六下午三点举办一场 24 人读书会，拟用图书馆二楼。报名和场地确认同步推进。\n## 关键决策\n- 首场限 24 人，每人带一本书，分享 3 分钟。\n## 金句\n“大家各带一本书，每人分享三分钟。”\n## 行动任务\n- **小林**  周三前发布报名表。\n- **小满**  联系图书馆，周四反馈结果。\n## 待确认\n场地能否使用、活动预算。";
+ j.Tables="| 事项 | 负责人 | 截止时间 | 状态 |\n|---|---|---|---|\n| 发布报名表 | 小林 | 周三前 | 待执行 |\n| 反馈场地情况 | 小满 | 周四 | 待执行 |\n| 确认预算 | 未指定 | 未定 | 待确认 |";
+ j.Nodes.Add(new[]{"报名","限 24 人，小林周三前发布报名表。"});j.Nodes.Add(new[]{"准备","图书馆二楼待小满确认，预算待定。"});j.Nodes.Add(new[]{"分享","周六下午三点开始，每人用三分钟分享一本书。"});
+ j.Cards.Add(new[]{"带一本书来赴约","周六下午三点，带一本最近喜欢的书。给自己三分钟，讲讲你为什么把它带来。"});j.Cards.Add(new[]{"24 个名额，怎么参加？","留意小林发布的报名表。地点暂定图书馆二楼，请等周四的场地确认消息。"});
+ j.Prompt="以读书会为中心，用三条分支展示报名、准备和分享，醒目标出待确认的事项。";return j;
+ }
+}
+}
